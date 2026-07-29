@@ -161,6 +161,16 @@ def cross_artifact_agreement(cfg: Config) -> list[Finding]:
                         Finding(gate, "fail", f"{q.name} @ {rel}",
                                 "quantity absent from this artifact while present in others")
                     )
+        elif len(seen) == 1 and len(texts) > 1:
+            # A cross-artifact check with a single witness is not a cross-artifact check: it
+            # cannot disagree with anything, so it passes for the wrong reason. This is the
+            # exact way a stale pattern turns a gate into decoration.
+            findings.append(
+                Finding(gate, "warn", q.name,
+                        f"found in only 1 of {len(texts)} declared artifacts "
+                        f"({next(iter(seen))}) — nothing to compare against, so this quantity is "
+                        "not actually being cross-checked; widen the pattern or drop the entry")
+            )
 
         distinct = sorted({v for vs in seen.values() for v in vs})
         if len(distinct) > 1:

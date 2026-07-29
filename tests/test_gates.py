@@ -339,3 +339,20 @@ def test_cli_exit_code_2_when_a_gate_cannot_run(tmp_path):
 
 def test_cli_exit_code_2_on_missing_config(tmp_path):
     assert cli.main(["-c", str(tmp_path / "nope.toml")]) == 2
+
+
+def test_artifacts_warns_when_only_one_witness(tmp_path):
+    """Regression: a quantity matched in one file out of several cannot disagree with
+    anything, so it passed for the wrong reason. Found by deliberately drifting a real
+    manuscript number and watching the gate stay green."""
+    write(tmp_path / "manuscript.md", "Mechanically checkable: 54.8% (capital M — pattern misses it)")
+    write(tmp_path / "appendix.md", "mechanically checkable: 54.8%")
+    findings = cross_artifact_agreement(cfg_for(tmp_path, ART_TOML))
+    assert [f.severity for f in findings] == ["warn"]
+    assert "not actually being cross-checked" in findings[0].detail
+
+
+def test_artifacts_no_warning_when_both_witnesses_present(tmp_path):
+    write(tmp_path / "manuscript.md", "mechanically checkable: 54.8%")
+    write(tmp_path / "appendix.md", "mechanically checkable: 54.8%")
+    assert cross_artifact_agreement(cfg_for(tmp_path, ART_TOML)) == []
