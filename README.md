@@ -144,12 +144,13 @@ change to a file that was never touched.
 ## What this does not do
 
 The gate checks that the assertion holds. It does not judge whether the prose answers the
-reviewer — that is the editor's job, and no gate replaces it. Four concern categories in the
-paper's classification admit no artifact-level check at all: whether conclusions exceed the
-design, whether a construct measures what its name claims, whether corpus selection is
-justified, and how a non-significant result should be framed. Those need a reader who
-understands the substance. The value of drawing the line is knowing which side of it you are
-on.
+reviewer — that is the editor's job, and no gate replaces it. Three concern categories in the
+paper's classification admit no artifact-level check at all: whether conclusions exceed what
+the design supports, whether a construct measures what its name claims, and whether corpus
+selection and confounds are justified. Two more are detectable but not remediable by machine:
+re-identification risk, and the reading of a non-significant result as evidence of equivalence.
+Those need a reader who understands the substance. The value of drawing the line is knowing
+which side of it you are on.
 
 ## Development
 
