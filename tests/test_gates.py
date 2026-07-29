@@ -356,3 +356,34 @@ def test_artifacts_no_warning_when_both_witnesses_present(tmp_path):
     write(tmp_path / "manuscript.md", "mechanically checkable: 54.8%")
     write(tmp_path / "appendix.md", "mechanically checkable: 54.8%")
     assert cross_artifact_agreement(cfg_for(tmp_path, ART_TOML)) == []
+
+
+def test_artifacts_ignores_case_only_differences(tmp_path):
+    """"Three" and "three" are the same value. Reporting a case-only difference as drift
+    trains people to ignore the gate."""
+    toml = """
+        [artifacts]
+        files = ["a.md", "b.md"]
+
+        [[artifacts.quantity]]
+        name = "judgment category count"
+        pattern = '(?i)(three|3) categories require judgment'
+    """
+    write(tmp_path / "a.md", "Three categories require judgment here.")
+    write(tmp_path / "b.md", "three categories require judgment there.")
+    assert cross_artifact_agreement(cfg_for(tmp_path, toml)) == []
+
+
+def test_artifacts_still_catches_a_real_word_difference(tmp_path):
+    toml = """
+        [artifacts]
+        files = ["a.md", "b.md"]
+
+        [[artifacts.quantity]]
+        name = "judgment category count"
+        pattern = '(?i)(three|four) categories require judgment'
+    """
+    write(tmp_path / "a.md", "Three categories require judgment here.")
+    write(tmp_path / "b.md", "Four categories require judgment there.")
+    findings = cross_artifact_agreement(cfg_for(tmp_path, toml))
+    assert [f.severity for f in findings] == ["fail"]

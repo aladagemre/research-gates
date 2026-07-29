@@ -140,9 +140,12 @@ def cross_artifact_agreement(cfg: Config) -> list[Finding]:
             )
             continue
 
-        seen: dict[str, set[str]] = {}
+        # Values are compared case-insensitively: a quantity written "Three" in one document
+        # and "three" in another is the same value, and a case-only difference reported as
+        # drift trains people to ignore the gate.
+        seen: dict[str, dict[str, str]] = {}
         for rel, text in texts.items():
-            values = {m.group(1) for m in rx.finditer(text)}
+            values = {m.group(1).casefold(): m.group(1) for m in rx.finditer(text)}
             if values:
                 seen[rel] = values
 
@@ -172,9 +175,11 @@ def cross_artifact_agreement(cfg: Config) -> list[Finding]:
                         "not actually being cross-checked; widen the pattern or drop the entry")
             )
 
-        distinct = sorted({v for vs in seen.values() for v in vs})
+        distinct = sorted({key for vs in seen.values() for key in vs})
         if len(distinct) > 1:
-            where = "; ".join(f"{rel}={sorted(vs)}" for rel, vs in sorted(seen.items()))
+            where = "; ".join(
+                f"{rel}={sorted(vs.values())}" for rel, vs in sorted(seen.items())
+            )
             findings.append(
                 Finding(gate, "fail", q.name,
                         f"disagreeing values across artifacts: {distinct} ({where})")
