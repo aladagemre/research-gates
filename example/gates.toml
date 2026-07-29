@@ -1,0 +1,24 @@
+# Worked example. Provenance passes; the other three gates each carry the exact defect they
+# exist to catch, so you can see what each one says. Fix the three defects (README: Worked
+# example) and `research-gates` exits 0.
+
+[provenance]
+generators = [
+  { command = "python3 gen.py", outputs = ["share.md"] },
+]
+
+[artifacts]
+files = ["manuscript.md", "appendix.md"]
+
+[[artifacts.quantity]]
+name = "mechanical share"
+pattern = 'mechanically checkable[^0-9]{0,40}([0-9]+\.[0-9])%'
+
+[uploads]
+manifest = "upload-manifest.txt"
+root = "submission"
+
+[promises]
+letter = "response.md"
+current = "revision2"
+previous = "revision1"
