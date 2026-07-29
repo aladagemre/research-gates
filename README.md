@@ -155,7 +155,7 @@ which side of it you are on.
 ## Development
 
 ```bash
-uv run --with pytest python -m pytest      # 27 tests
+uv run --with pytest python -m pytest      # 33 tests
 ```
 
 Every gate is tested twice: once on a compliant tree, once on the exact defect it exists to

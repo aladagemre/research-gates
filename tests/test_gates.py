@@ -387,3 +387,35 @@ def test_artifacts_still_catches_a_real_word_difference(tmp_path):
     write(tmp_path / "b.md", "Four categories require judgment there.")
     findings = cross_artifact_agreement(cfg_for(tmp_path, toml))
     assert [f.severity for f in findings] == ["fail"]
+
+
+def test_artifacts_supports_alternation_patterns(tmp_path):
+    """A quantity phrased differently in two documents needs an alternation pattern, where
+    only one branch's group participates per match. The other group is None, not a crash."""
+    toml = """
+        [artifacts]
+        files = ["prose.md", "generated.md"]
+
+        [[artifacts.quantity]]
+        name = "category count"
+        pattern = 'mechanical: (5) categories|, (5) are mechanically checkable'
+    """
+    write(tmp_path / "prose.md", "Of the 10 categories, 5 are mechanically checkable here.")
+    write(tmp_path / "generated.md", "- mechanical: 5 categories, weight 20")
+    assert cross_artifact_agreement(cfg_for(tmp_path, toml)) == []
+
+
+def test_a_crashed_gate_never_reads_as_a_passed_gate(tmp_path, monkeypatch):
+    """The failure this whole tool exists to prevent, applied to itself: an unhandled
+    exception in a gate must surface as an error and a non-zero exit, never as success."""
+    import research_gates.cli as cli_mod
+
+    def explode(_cfg):
+        raise RuntimeError("boom")
+
+    monkeypatch.setitem(cli_mod.GATES, "provenance", explode)
+    write(tmp_path / "gen.py", "open('out.txt','w').write('ok\\n')")
+    write(tmp_path / "out.txt", "ok\n")
+    write(tmp_path / "gates.toml", PROV_TOML)
+    code = cli_mod.main(["-c", str(tmp_path / "gates.toml")])
+    assert code == 2

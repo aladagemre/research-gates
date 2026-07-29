@@ -31,7 +31,17 @@ LABEL = {
 def run(cfg: Config, requested: list[str]) -> list[Finding]:
     findings: list[Finding] = []
     for name in requested:
-        findings.extend(GATES[name](cfg))
+        try:
+            findings.extend(GATES[name](cfg))
+        except Exception as exc:  # noqa: BLE001 — a crashed gate must not read as a passed gate
+            findings.append(
+                Finding(
+                    gate=name,
+                    severity="error",
+                    subject=f"{name} gate",
+                    detail=f"the gate crashed and checked nothing: {type(exc).__name__}: {exc}",
+                )
+            )
     return findings
 
 

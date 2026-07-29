@@ -145,7 +145,14 @@ def cross_artifact_agreement(cfg: Config) -> list[Finding]:
         # drift trains people to ignore the gate.
         seen: dict[str, dict[str, str]] = {}
         for rel, text in texts.items():
-            values = {m.group(1).casefold(): m.group(1) for m in rx.finditer(text)}
+            values: dict[str, str] = {}
+            for m in rx.finditer(text):
+                # Take the first group that participated. Alternation patterns
+                # ("A(5)B|C(5)D") leave the other branch's group as None, which is a normal
+                # way to write "this quantity is phrased differently in different documents".
+                captured = next((g for g in m.groups() if g is not None), None)
+                if captured is not None:
+                    values[captured.casefold()] = captured
             if values:
                 seen[rel] = values
 
